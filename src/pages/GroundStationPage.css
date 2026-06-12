@@ -1,0 +1,522 @@
+/* ─── Ground Station Page ────────────────────────────────────────────────── */
+.gs-page {
+  min-height: 100svh;
+  background: #050810;
+  color: var(--text-h);
+  font-family: var(--sans);
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.gs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px clamp(20px, 5vw, 64px);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: rgba(5, 8, 16, 0.84);
+  backdrop-filter: blur(14px);
+  z-index: 100;
+}
+.gs-header__back {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.38);
+  text-decoration: none;
+  width: 60px;
+  transition: color .25s;
+}
+.gs-header__back:hover { color: var(--accent-l); }
+.gs-header__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.gs-header__title {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--text-h);
+}
+.gs-header__live {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.28);
+}
+.gs-header__live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.18);
+  flex-shrink: 0;
+  transition: background .4s, box-shadow .4s;
+}
+.gs-header__live-dot--on {
+  background: #5fd38a;
+  box-shadow: 0 0 8px #5fd38a;
+  animation: gs-live-pulse 2s ease infinite;
+}
+
+/* ── Main ────────────────────────────────────────────────────────────────── */
+.gs-main {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: clamp(40px, 6vw, 80px) clamp(20px, 5vw, 64px);
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+}
+
+/* ── Section headers ─────────────────────────────────────────────────────── */
+.gs-section__eye {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 10px;
+}
+.gs-section__h2 {
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-weight: 700;
+  color: var(--text-h);
+  letter-spacing: -.03em;
+  margin-bottom: 28px;
+}
+
+/* ── Glass card base ─────────────────────────────────────────────────────── */
+.gs-card {
+  background: rgba(255,255,255,.025);
+  border: 1px solid rgba(96, 165, 250, .12);
+  border-radius: 16px;
+  padding: 24px 28px;
+  transition: border-color .35s, box-shadow .35s;
+}
+.gs-card:hover {
+  border-color: rgba(96, 165, 250, .28);
+  box-shadow: 0 0 40px rgba(96, 165, 250, .08);
+}
+.gs-card__label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.3);
+  margin-bottom: 14px;
+}
+.gs-card__value {
+  font-family: var(--mono);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 600;
+  color: var(--text-h);
+  line-height: 1;
+}
+/* Smaller value for coordinates */
+.gs-card__value--coord {
+  font-size: clamp(1rem, 2vw, 1.45rem);
+  letter-spacing: .02em;
+}
+/* Timer uses fixed-width mono, no need to scale as large */
+.gs-card__value--timer {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  letter-spacing: .06em;
+}
+.gs-card__unit {
+  font-size: .42em;
+  color: rgba(255,255,255,.35);
+  margin-left: 3px;
+}
+
+/* ── Attitude grid ───────────────────────────────────────────────────────── */
+.gs-attitude-grid {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .gs-attitude-grid { grid-template-columns: 1fr; }
+}
+.gs-attitude-vals {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── Artificial Horizon ──────────────────────────────────────────────────── */
+.gs-horizon {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(96, 165, 250, .14);
+  background: #06101d;
+  margin-top: 4px;
+}
+.gs-horizon__ball {
+  position: absolute;
+  width: 300%; height: 300%;
+  top: -100%; left: -100%;
+  will-change: transform;
+}
+.gs-horizon__sky {
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 50%;
+  background: linear-gradient(180deg, rgba(15,45,90,.85) 0%, rgba(10,30,65,.7) 100%);
+}
+.gs-horizon__ground {
+  position: absolute;
+  top: 50%; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(180deg, rgba(45,28,10,.75) 0%, rgba(28,16,5,.65) 100%);
+}
+.gs-horizon__divider {
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 1px;
+  background: rgba(255,255,255,.45);
+}
+.gs-horizon__wings {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.gs-horizon__wing {
+  width: 56px; height: 3px;
+  background: rgba(255, 200, 70, .75);
+  border-radius: 2px;
+}
+.gs-horizon__center-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 200, 70, .85);
+  border: 2px solid rgba(255,255,255,.55);
+  flex-shrink: 0;
+}
+.gs-horizon__corner {
+  position: absolute;
+  width: 14px; height: 14px;
+  border-color: rgba(96, 165, 250, .28);
+  border-style: solid;
+  border-width: 0;
+}
+.gs-horizon__corner--tl { top: 8px;    left: 8px;  border-top-width: 1.5px; border-left-width: 1.5px;   }
+.gs-horizon__corner--tr { top: 8px;    right: 8px; border-top-width: 1.5px; border-right-width: 1.5px;  }
+.gs-horizon__corner--bl { bottom: 8px; left: 8px;  border-bottom-width: 1.5px; border-left-width: 1.5px;  }
+.gs-horizon__corner--br { bottom: 8px; right: 8px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+/* ── Responsive grids ────────────────────────────────────────────────────── */
+.gs-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.gs-three {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+/* GPS top row has extra bottom margin before the status row */
+.gs-gps-top { margin-bottom: 20px; }
+
+@media (max-width: 700px) {
+  .gs-three { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .gs-two   { grid-template-columns: 1fr; }
+  .gs-three { grid-template-columns: 1fr; }
+}
+
+/* ── Status indicator ────────────────────────────────────────────────────── */
+.gs-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.gs-status__dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  flex-shrink: 0;
+  transition: background .4s, box-shadow .4s;
+}
+/* Armed = green */
+.gs-status__dot--armed {
+  background: #5fd38a;
+  box-shadow: 0 0 10px rgba(95,211,138,.6);
+  animation: gs-live-pulse 2s ease infinite;
+}
+/* Disarmed = red */
+.gs-status__dot--disarmed {
+  background: rgba(239,68,68,.85);
+  box-shadow: 0 0 8px rgba(239,68,68,.45);
+}
+/* GPS fix = green */
+.gs-status__dot--fix {
+  background: #5fd38a;
+  box-shadow: 0 0 10px rgba(95,211,138,.6);
+  animation: gs-live-pulse 2s ease infinite;
+}
+/* No GPS fix = orange */
+.gs-status__dot--nofix {
+  background: rgba(251,146,60,.85);
+  box-shadow: 0 0 8px rgba(251,146,60,.4);
+}
+.gs-status__text {
+  font-family: var(--mono);
+  font-size: 15px;
+  letter-spacing: .1em;
+  transition: color .4s;
+}
+.gs-status__text--armed    { color: #5fd38a; }
+.gs-status__text--disarmed { color: rgba(239,100,100,.9); }
+.gs-status__text--fix      { color: #5fd38a; }
+.gs-status__text--nofix    { color: rgba(251,146,60,.9); }
+
+/* ── Telemetry card ──────────────────────────────────────────────────────── */
+.gs-telemetry-card { padding: 28px 32px; }
+.gs-telem-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.gs-telem-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gs-telem-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.3);
+}
+.gs-telem-badge {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255,255,255,.55);
+  padding: 10px 16px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 8px;
+  line-height: 1;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+.gs-btn {
+  padding: 10px 28px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .3s, border-color .3s, color .3s, box-shadow .3s;
+  white-space: nowrap;
+  line-height: 1;
+}
+.gs-btn--connect {
+  background: rgba(96,165,250,.1);
+  border: 1px solid rgba(96,165,250,.35);
+  color: #60a5fa;
+}
+.gs-btn--connect:hover:not(:disabled) {
+  background: rgba(96,165,250,.18);
+  border-color: rgba(96,165,250,.6);
+  box-shadow: 0 0 20px rgba(96,165,250,.15);
+}
+.gs-btn--connect:disabled { opacity: .45; cursor: not-allowed; }
+.gs-btn--disconnect {
+  background: rgba(239,68,68,.08);
+  border: 1px solid rgba(239,68,68,.3);
+  color: rgba(239,100,100,.85);
+}
+.gs-btn--disconnect:hover {
+  background: rgba(239,68,68,.14);
+  border-color: rgba(239,68,68,.5);
+}
+
+/* ── Connection status row ───────────────────────────────────────────────── */
+.gs-conn-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.gs-conn-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  flex-shrink: 0;
+  transition: background .4s, box-shadow .4s;
+}
+.gs-conn-dot--on {
+  background: #5fd38a;
+  box-shadow: 0 0 8px rgba(95,211,138,.55);
+  animation: gs-live-pulse 2s ease infinite;
+}
+.gs-conn-text {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: rgba(255,255,255,.28);
+}
+.gs-conn-error {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: rgba(239,100,100,.85);
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: rgba(239,68,68,.07);
+  border: 1px solid rgba(239,68,68,.2);
+  border-radius: 8px;
+}
+
+/* ── Live Map ────────────────────────────────────────────────────────────── */
+.gs-map-wrap {
+  height: 420px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 4px;
+  border: 1px solid rgba(96,165,250,.14);
+  position: relative;
+}
+@media (max-width: 600px) {
+  .gs-map-wrap { height: 300px; }
+}
+.gs-map {
+  height: 100%;
+  width: 100%;
+  background: #06101d;
+}
+
+/* Invert OSM tiles for dark theme; keep markers and controls unfiltered */
+.gs-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+}
+
+/* Zoom controls */
+.gs-map .leaflet-control-zoom {
+  border: 1px solid rgba(96,165,250,.22) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+.gs-map .leaflet-control-zoom a {
+  background: rgba(8,14,28,.92) !important;
+  color: rgba(255,255,255,.55) !important;
+  border-bottom-color: rgba(96,165,250,.15) !important;
+  line-height: 28px !important;
+  font-size: 15px !important;
+  transition: background .2s;
+}
+.gs-map .leaflet-control-zoom a:hover {
+  background: rgba(96,165,250,.14) !important;
+  color: #fff !important;
+}
+
+/* Attribution */
+.gs-map .leaflet-control-attribution {
+  background: rgba(5,8,16,.82) !important;
+  color: rgba(255,255,255,.22) !important;
+  font-size: 9px !important;
+  border-top-left-radius: 6px;
+}
+.gs-map .leaflet-control-attribution a {
+  color: rgba(96,165,250,.5) !important;
+}
+
+/* Aircraft marker — blue pulsing dot */
+.gs-map-marker--aircraft {
+  width: 14px; height: 14px;
+  background: #60a5fa;
+  border: 2px solid rgba(255,255,255,.9);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(96,165,250,.25), 0 0 18px rgba(96,165,250,.7);
+  animation: gs-live-pulse 2s ease infinite;
+}
+/* Home marker — green square */
+.gs-map-marker--home {
+  width: 14px; height: 14px;
+  background: #5fd38a;
+  border: 2px solid rgba(255,255,255,.9);
+  border-radius: 3px;
+  box-shadow: 0 0 0 3px rgba(95,211,138,.2), 0 0 12px rgba(95,211,138,.6);
+}
+
+/* Map footer — distance from home */
+.gs-map-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.gs-map-footer__label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.3);
+}
+.gs-map-footer__value {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+/* ── Telemetry debug card ────────────────────────────────────────────────── */
+.gs-debug-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 4px;
+}
+@media (max-width: 860px) { .gs-debug-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) { .gs-debug-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.gs-debug-item__key {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.28);
+  margin-bottom: 7px;
+}
+.gs-debug-item__val {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-h);
+  word-break: break-all;
+}
+.gs-debug-item__val--null { color: rgba(255,255,255,.2); }
+
+/* ── Shared animation ────────────────────────────────────────────────────── */
+@keyframes gs-live-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: .4; }
+}

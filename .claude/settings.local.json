@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Remove-Item \"C:\\\\Users\\\\user\\\\stallion-vtol\\\\src\\\\StallionVTOL.jsx\" -Force)",
+      "Bash(Write-Host \"Deleted StallionVTOL.jsx\")",
+      "Bash(npm run *)"
+    ]
+  }
+}
