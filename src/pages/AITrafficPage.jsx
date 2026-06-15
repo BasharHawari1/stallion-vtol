@@ -164,9 +164,13 @@ function AIPipe({ stages }) {
 function DemoVideo() {
   return (
     <motion.div className="ai-demo-video" {...fu(.08)}>
-      <video className="ai-demo-video__player" controls preload="metadata" playsInline>
-        <source src="/assets/videos/stork-demo.mp4" type="video/mp4"/>
-      </video>
+      <iframe
+        className="ai-demo-video__player"
+        src="https://www.youtube.com/embed/ZDIiJ-ICbbk"
+        title="STORK VTOL — AI Traffic Monitoring System Demo"
+        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowFullScreen
+      />
     </motion.div>
   );
 }

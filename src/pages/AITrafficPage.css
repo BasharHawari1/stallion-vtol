@@ -318,7 +318,7 @@
   box-shadow:0 24px 80px rgba(0,0,0,.5),0 0 0 1px rgba(168,85,247,.06);
 }
 .ai-demo-video__player {
-  width:100%;display:block;max-height:75vh;object-fit:contain;border-radius:16px;
+  width:100%;display:block;aspect-ratio:16/9;border:0;
 }
 
 /* ── Gallery grid ────────────────────────────────────────────────────────── */
@@ -430,7 +430,6 @@
 @media(max-width:480px){
   .ai-hero__eye { letter-spacing:.2em;font-size:10px; }
   .ai-metric { padding:24px 12px; }
-  .ai-demo-video__player { max-height:55vh; }
   /* AIFlow workflow cards stay compact */
   .ai-flow { gap:6px; }
 }
