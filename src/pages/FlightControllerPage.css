@@ -20,7 +20,8 @@
 .fc-bar { position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cy),#4e85bf);transform-origin:0%;z-index:9000;box-shadow:0 0 10px var(--cy-glow); }
 
 /* ── Nav ─────────────────────────────────────────────────────────────────── */
-.fc-nav { position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:18px 40px;transition:background .4s,border-color .4s; }
+.fc-nav { position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(14px,4vw,40px);transition:background .4s,border-color .4s; }
+@media(max-width:600px){ .fc-nav__title { display:none; } }
 .fc-nav--sc { background:rgba(5,11,20,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--bd); }
 .fc-nav__back { display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tx);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;transition:color .25s; }
 .fc-nav__back:hover { color:var(--cy); }
@@ -109,7 +110,7 @@
 @media(max-width:800px){ .fc-callout { display:none; } }
 
 /* ── Diagram container ───────────────────────────────────────────────────── */
-.fc-diag { background:rgba(0,212,255,.025);border:1px solid rgba(0,212,255,.1);border-radius:14px;padding:28px;overflow:hidden; }
+.fc-diag { background:rgba(0,212,255,.025);border:1px solid rgba(0,212,255,.1);border-radius:14px;padding:28px;overflow-y:hidden;overflow-x:auto; }
 
 /* ── Metrics row ─────────────────────────────────────────────────────────── */
 .fc-metrics { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid rgba(0,212,255,.1);border-bottom:1px solid rgba(0,212,255,.1); }
@@ -182,6 +183,16 @@
 .fc-hero__scroll { position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2; }
 .fc-hero__scroll-lbl { font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.22); }
 .fc-hero__scroll-line { width:1px;height:48px;background:linear-gradient(to bottom,transparent,var(--cy),transparent);transform-origin:top; }
+
+/* ── Mobile overrides ────────────────────────────────────────────────────── */
+@media(max-width:480px){
+  /* fc-code blocks scroll, but ensure section padding doesn't choke them */
+  .fc-code { padding:14px 16px;font-size:11.5px; }
+  /* Hero eye text: reduce letter-spacing to prevent text runoff */
+  .fc-hero__eye { letter-spacing:.2em;font-size:10px; }
+  /* Metric cells stay readable */
+  .fc-metric { padding:24px 12px; }
+}
 
 /* ── Sensor comparison ───────────────────────────────────────────────────── */
 .fc-sensor-cmp { display:grid;grid-template-columns:1fr 1fr;gap:16px; }

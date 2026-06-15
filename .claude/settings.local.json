@@ -3,7 +3,18 @@
     "allow": [
       "Bash(Remove-Item \"C:\\\\Users\\\\user\\\\stallion-vtol\\\\src\\\\StallionVTOL.jsx\" -Force)",
       "Bash(Write-Host \"Deleted StallionVTOL.jsx\")",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Skill(run)",
+      "Bash(python -c \"import sys,json; p=json.load\\(sys.stdin\\); print\\(p.get\\('scripts',{}\\)\\)\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5173/)",
+      "Bash(curl -s -o /dev/null -w \"video: %{http_code}\\\\n\" http://localhost:5173/assets/videos/stork-demo.mp4)",
+      "Bash(curl -s -o /dev/null -w \"detection: %{http_code}\\\\n\" http://localhost:5173/assets/ai/stork-detection.jpg)",
+      "Bash(curl -s -o /dev/null -w \"control: %{http_code}\\\\n\" http://localhost:5173/assets/ai/stork-control.jpg)",
+      "Bash(curl -s -o /dev/null -w \"ai-assistant: %{http_code}\\\\n\" http://localhost:5173/assets/ai/stork-ai-assistant.jpg)",
+      "Bash(curl -s http://localhost:5173/)",
+      "Bash(python -c \"import sys; html=sys.stdin.read\\(\\); print\\('app root:', '<div id=' in html\\); print\\('vite script:', 'src=\\\\\"/src/main.jsx\\\\\"' in html or 'modulepreload' in html\\)\")",
+      "Bash(python -c \"import sys; html=sys.stdin.read\\(\\); print\\(html[html.find\\('<script'\\):html.find\\('<script'\\)+200] if '<script' in html else 'no script'\\)\")",
+      "Bash(curl *)"
     ]
   }
 }

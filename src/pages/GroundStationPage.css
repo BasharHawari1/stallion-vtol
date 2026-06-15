@@ -520,3 +520,10 @@
   0%, 100% { opacity: 1; }
   50%       { opacity: .4; }
 }
+
+/* ── Designer credit wrapper ─────────────────────────────────────────────── */
+.gs-credit-wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 64px) 32px;
+}

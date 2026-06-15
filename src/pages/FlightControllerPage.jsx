@@ -6,6 +6,7 @@ import {
 } from "framer-motion";
 import { Link } from "react-router-dom";
 import "./FlightControllerPage.css";
+import DesignerCredit from "../components/DesignerCredit";
 
 const EX  = [0.16, 1, 0.3, 1];
 const Q   = [0.25, 1, 0.5, 1];
@@ -57,7 +58,7 @@ function FCNav() {
         Home
       </Link>
       <div className="fc-nav__title">STORK VTOL — Flight Controller</div>
-      <span className="fc-nav__tag">500 Hz</span>
+      <span className="fc-nav__tag">1000 Hz</span>
     </nav>
   );
 }
@@ -294,14 +295,15 @@ function PIDDiagram() {
   const seen = useInView(ref, {once:true,amount:.25});
   const BX = [
     {x:8,   y:55, w:100,h:58, l1:"RC Setpoint",  l2:"angle command"},
-    {x:152, y:55, w:140,h:58, l1:"Outer PID",    l2:"Attitude Loop · 500Hz"},
-    {x:340, y:55, w:140,h:58, l1:"Inner PID",    l2:"Rate Loop · 500Hz"},
+    {x:152, y:55, w:140,h:58, l1:"Outer PID",    l2:"Attitude Loop · 1000Hz"},
+    {x:340, y:55, w:140,h:58, l1:"Inner PID",    l2:"Rate Loop · 1000Hz"},
     {x:528, y:55, w:130,h:58, l1:"Motor Mixer",  l2:"Tricopter Alloc."},
     {x:706, y:55, w:84, h:58, l1:"ESC × 3",      l2:"OneShot125"},
   ];
   const ARROWS = [[108,84,147,84],[292,84,335,84],[480,84,523,84],[658,84,701,84]];
   return (
     <div className="fc-diag" ref={ref}>
+      <div style={{overflowX:"auto"}}>
       <svg viewBox="0 0 820 205" style={{width:"100%",minWidth:560,display:"block"}}>
         <defs>
           <linearGradient id="fcpg" x1="0" x2="1">
@@ -338,6 +340,7 @@ function PIDDiagram() {
             style={{transition:`stroke-dashoffset .65s ease ${.4+i*.18}s`}}/>
         ))}
       </svg>
+      </div>
     </div>
   );
 }
@@ -409,9 +412,9 @@ function S01_Hardware() {
           sub="Teensy 4.0 — NXP IMXRT1062 SoC, ARM Cortex-M7 at 600 MHz with hardware FPU — enabling high-frequency control loops with sub-millisecond sensor-to-actuator latency."/>
         <div className="fc-two">
           <div>
-            <FCP c="The Cortex-M7's hardware FPU executes single and double-precision IEEE 754 operations in a single clock cycle — essential for the continuous 3D rotation mathematics in the Madgwick filter and cascaded PID controllers. Without FPU, software floating-point would consume 10–100× more CPU cycles per operation, making 500 Hz control loops impractical."/>
+            <FCP c="The Cortex-M7's hardware FPU executes single and double-precision IEEE 754 operations in a single clock cycle — essential for the continuous 3D rotation mathematics in the Madgwick filter and cascaded PID controllers. Without FPU, software floating-point would consume 10–100× more CPU cycles per operation, making 1000 Hz control loops impractical."/>
             <FCP c="32 hardware DMA channels allow sensor data transfer from I2C peripheral to memory autonomously, freeing the CPU to compute PID outputs while the next sensor frame is already being acquired. This pipeline reduces effective sensor-to-actuator latency to a single control cycle rather than two." d={.08}/>
-            <FCP c="Firmware timing architecture: IMU read at 1 kHz; Madgwick filter at 500 Hz; PID computation at 500 Hz; motor output at 500 Hz. Non-critical tasks (RC parsing, telemetry, safety checks) run at 100 Hz in a lower-priority scheduling tier — all in a deterministic bare-metal loop." d={.16}/>
+            <FCP c="Firmware timing architecture: IMU read at 1 kHz; Madgwick filter at 1000 Hz; PID computation at 1000 Hz; motor output at 1000 Hz. Non-critical tasks (RC parsing, telemetry, safety checks) run at 100 Hz in a lower-priority scheduling tier — all in a deterministic bare-metal loop." d={.16}/>
             <FCSpec rows={[
               ["SoC","NXP IMXRT1062"],
               ["Architecture","ARM Cortex-M7"],
@@ -423,7 +426,7 @@ function S01_Hardware() {
               ["I2C","400 kHz fast mode"],
               ["ESC Protocol","OneShot125 digital"],
               ["IMU Rate","1 kHz read"],
-              ["PID Rate","500 Hz"],
+              ["PID Rate","1000 Hz"],
             ]}/>
           </div>
           <div>
@@ -495,14 +498,14 @@ function S03_Software() {
         <SWStack/>
         <div className="fc-two" style={{marginTop:40}}>
           <div>
-            <FCP c="The firmware executes in a bare-metal 1 kHz main loop with no traditional RTOS. All tasks are time-sliced: sensor read at every tick (1 kHz), Madgwick and PID at every other tick (500 Hz), non-critical tasks every 10th tick (100 Hz). This deterministic structure eliminates context-switching overhead and bounds worst-case execution time."/>
+            <FCP c="The firmware executes in a bare-metal 1 kHz main loop with no traditional RTOS. All tasks are time-sliced: sensor read at every tick (1 kHz), Madgwick and PID at every other tick (1000 Hz), non-critical tasks every 10th tick (100 Hz). This deterministic structure eliminates context-switching overhead and bounds worst-case execution time."/>
             <FCP c="Strict layer isolation: raw IMU bytes never flow directly into estimation or control code. The sensor layer exposes only calibrated float values in physical units (°/s, g). The estimation layer exposes only attitude angles (°). The control layer outputs only motor commands (%). This boundary structure allows hardware-in-the-loop simulation by replacing the sensor layer with a model." d={.08}/>
           </div>
           <div>
             <FCP c="The application layer handles all system-level concerns: RC input parsing, arming/disarming state machine, battery voltage monitoring, and telemetry formatting. Strict separation from the control layer means a communication failure can trigger a safe response without corrupting the control loop state."/>
             <div style={{marginTop:16}}>
               <motion.div style={{display:"flex",flexWrap:"wrap",gap:8,alignItems:"center"}} variants={ST} initial="hidden" whileInView="show" viewport={VIS}>
-                {["RC Input","IMU Read (1kHz)","Calibration + DLPF","Madgwick (500Hz)","Outer PID (500Hz)","Inner PID (500Hz)","Motor Mixer","OneShot125 PWM"].map((s,i)=>(
+                {["RC Input","IMU Read (1kHz)","Calibration + DLPF","Madgwick (1000Hz)","Outer PID (1000Hz)","Inner PID (1000Hz)","Motor Mixer","OneShot125 PWM"].map((s,i)=>(
                   <span key={i} style={{display:"inline-flex",alignItems:"center",gap:8}}>
                     <motion.span variants={IT} style={{padding:"9px 16px",borderRadius:999,border:"1px solid rgba(0,212,255,.3)",background:"rgba(0,212,255,.07)",fontFamily:"'JetBrains Mono',monospace",fontSize:11.5,color:"#fff",whiteSpace:"nowrap"}}>{s}</motion.span>
                     {i < 7 && <motion.span variants={IT} style={{color:"var(--cy)",fontSize:13,opacity:.7}}>→</motion.span>}
@@ -570,7 +573,7 @@ function S05_Madgwick() {
               {[
                 {icon:"⚡",title:"β = 0.01 Selected",body:"Experimentally tuned for hover: fast enough to track rapid attitude changes, low enough to reject accelerometer vibration noise during motor operation."},
                 {icon:"📍",title:"Drift Bounded",body:"Accelerometer correction continuously removes gyro drift accumulation. Long-term attitude estimate remains within ±0.5° of true orientation during steady hover."},
-                {icon:"🖩",title:"~30µs Execution",body:"6DOF Madgwick executes in approximately 30 microseconds on the Teensy 4.0 FPU — leaving ample headroom for PID and all other tasks at 500 Hz."},
+                {icon:"🖩",title:"~30µs Execution",body:"6DOF Madgwick executes in approximately 30 microseconds on the Teensy 4.0 FPU — leaving ample headroom for PID and all other tasks at 1000 Hz."},
               ].map((c,i)=><FCCard key={i} {...c} d={i*.07}/>)}
             </div>
           </div>
@@ -597,7 +600,7 @@ function S06_Control() {
         <PIDDiagram/>
         <div className="fc-two" style={{marginTop:36}}>
           <div>
-            <FCP c="Outer loop (500 Hz) computes error between commanded angle (±30° from RC stick) and Madgwick-estimated angle. Passes through PID to produce rate setpoint:"/>
+            <FCP c="Outer loop (1000 Hz) computes error between commanded angle (±30° from RC stick) and Madgwick-estimated angle. Passes through PID to produce rate setpoint:"/>
             <div className="fc-code">
               <span style={{color:"rgba(0,212,255,.5)"}}>// Outer loop — Attitude controller</span>{"\n"}
               e_angle  = theta_ref - theta_madgwick;{"\n"}
@@ -606,7 +609,7 @@ function S06_Control() {
               {"          "}+ Ki_o*I_outer{"\n"}
               {"          "}+ Kd_o*(e_angle - e_prev)/dt;
             </div>
-            <FCP c="Inner loop (500 Hz) uses the direct gyroscope measurement — a clean, high-bandwidth signal. Computes rate error and generates motor delta:" d={.08}/>
+            <FCP c="Inner loop (1000 Hz) uses the direct gyroscope measurement — a clean, high-bandwidth signal. Computes rate error and generates motor delta:" d={.08}/>
             <div className="fc-code">
               <span style={{color:"rgba(0,212,255,.5)"}}>// Inner loop — Rate controller</span>{"\n"}
               e_rate    = omega_ref - omega_gyro;{"\n"}
@@ -645,7 +648,7 @@ function S07_Stabilization() {
           sub="Five complementary techniques — spanning signal processing, state estimation, and control — working together to maintain hover stability against sensor noise, vibration, and aerodynamic disturbances."/>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:12}}>
           {[
-            {icon:"🧭",title:"Madgwick 6DOF Fusion",body:"Gyroscope + accelerometer combined via gradient descent. β = 0.01 provides fast response with bounded drift. Output: roll and pitch angles in degrees at 500 Hz."},
+            {icon:"🧭",title:"Madgwick 6DOF Fusion",body:"Gyroscope + accelerometer combined via gradient descent. β = 0.01 provides fast response with bounded drift. Output: roll and pitch angles in degrees at 1000 Hz."},
             {icon:"〰",title:"DLPF at 188 Hz",body:"On-chip digital low-pass filter removes motor vibration harmonics (80–150 Hz typical) while preserving the useful attitude rate signal bandwidth for control."},
             {icon:"🔁",title:"Cascaded PID Control",body:"Outer attitude loop (accuracy) + inner rate loop (bandwidth). Separation allows each loop to be optimised independently — the key to stable hover."},
             {icon:"📊",title:"Throttle PID Attenuation",body:"All PID gains scale linearly above a configured throttle threshold. Prevents over-actuation at high throttle where aerodynamic damping increases with rotor speed."},
@@ -727,7 +730,7 @@ function S09_Testing() {
             <span style={{width:28,height:1,background:"rgba(0,212,255,.3)",display:"inline-block"}}/>
             Flight Test Videos
           </div>
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20}} className="fc-two">
+          <div style={{gap:20}} className="fc-two">
             <div>
               <FCVideo src="/assets/videos/initial-flight-test.mp4" label="Initial Flight Test"/>
               <FCVideo src="/assets/videos/roll-tuning-test.mp4" label="Roll Axis Tuning"/>
@@ -807,7 +810,7 @@ function S11_Results() {
           </div>
         </div>
         <div className="fc-metrics">
-          {[{to:600,suf:" MHz",l:"MCU Clock"},{to:500,suf:" Hz",l:"Control Rate"},{to:6,suf:" DOF",l:"Sensor Fusion"},{to:3,suf:"×",l:"Motors"}].map((m,i)=>(
+          {[{to:600,suf:" MHz",l:"MCU Clock"},{to:1000,suf:" Hz",l:"Control Rate"},{to:6,suf:" DOF",l:"Sensor Fusion"},{to:3,suf:"×",l:"Motors"}].map((m,i)=>(
             <div className="fc-metric" key={i}>
               <div className="fc-metric__v"><CountUp to={m.to} suf={m.suf} run={seen}/></div>
               <div className="fc-metric__l">{m.l}</div>
@@ -839,6 +842,7 @@ function FCFooter() {
         <span className="fc-footer__live"/>
         Custom Flight Control System · 2026
       </div>
+      <DesignerCredit/>
     </footer>
   );
 }
@@ -870,12 +874,12 @@ export default function FlightControllerPage() {
             <span>Controller</span>
           </h1>
           <p className="fc-hero__sub">
-            A fully custom cascaded PID flight control system built from the hardware layer up — featuring Madgwick 6DOF sensor fusion, dual-loop PID, tricopter motor mixing, and OneShot125 ESC output at 500 Hz on a Cortex-M7 platform.
+            A fully custom cascaded PID flight control system built from the hardware layer up — featuring Madgwick 6DOF sensor fusion, dual-loop PID, tricopter motor mixing, and OneShot125 ESC output at 1000 Hz on a Cortex-M7 platform.
           </p>
           <div className="fc-hero__strip">
             {[
               {v:"600",em:" MHz",l:"MCU Clock"},
-              {v:"500",em:" Hz",l:"PID Rate"},
+              {v:"1000",em:" Hz",l:"PID Rate"},
               {v:"6",em:" DOF",l:"Sensor Fusion"},
               {v:"OS125",em:"",l:"ESC Protocol"},
             ].map((s,i)=>(

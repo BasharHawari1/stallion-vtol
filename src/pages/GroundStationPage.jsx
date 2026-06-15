@@ -5,6 +5,7 @@ import L from "leaflet";
 import { MapContainer, TileLayer, Marker, Polyline, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "./GroundStationPage.css";
+import DesignerCredit from "../components/DesignerCredit";
 
 const EX  = [0.16, 1, 0.3, 1];
 const VIS = { once: true, amount: 0.1 };
@@ -465,6 +466,9 @@ export default function GroundStationPage() {
         </section>
 
       </main>
+      <div className="gs-credit-wrap">
+        <DesignerCredit/>
+      </div>
     </div>
   );
 }

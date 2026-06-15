@@ -7,6 +7,7 @@ import {
 } from "framer-motion";
 import { Link } from "react-router-dom";
 import "./App.css";
+import DesignerCredit from "./components/DesignerCredit";
 
 // ── Constants ─────────────────────────────────────────────────────────────
 const EX  = [0.16, 1, 0.3, 1];
@@ -174,7 +175,7 @@ function HWDiagram() {
     {lbl:"SENSORS & INPUT",    col:"rgba(78,133,191,.11)",  bd:"rgba(78,133,191,.3)",
       items:[{n:"MPU9250 IMU",d:"3-axis gyro + accel · I2C"},{n:"RC Receiver",d:"PWM · Roll/Pitch/Yaw/Throttle"}]},
     {lbl:"FLIGHT CONTROLLER",  col:"rgba(95,211,138,.07)",  bd:"rgba(95,211,138,.3)",
-      items:[{n:"Teensy 4.0",d:"600 MHz Cortex-M7 · FPU"},{n:"Madgwick Filter",d:"6DOF · 500 Hz"},{n:"Cascaded PID",d:"Outer+Inner · 500 Hz"},{n:"Motor Mixer",d:"Tricopter allocation"}]},
+      items:[{n:"Teensy 4.0",d:"600 MHz Cortex-M7 · FPU"},{n:"Madgwick Filter",d:"6DOF · 1000 Hz"},{n:"Cascaded PID",d:"Outer+Inner · 1000 Hz"},{n:"Motor Mixer",d:"Tricopter allocation"}]},
     {lbl:"ACTUATORS",          col:"rgba(239,135,68,.07)",  bd:"rgba(239,135,68,.3)",
       items:[{n:"ESC × 3",d:"OneShot125 · brushless"},{n:"Motor × 3",d:"2 front + 1 rear tilt"}]},
     {lbl:"AI PAYLOAD",         col:"rgba(168,85,247,.07)",  bd:"rgba(168,85,247,.3)",
@@ -182,7 +183,7 @@ function HWDiagram() {
   ];
   return (
     <div className="diag">
-      <motion.div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12}} variants={ST} initial="hidden" whileInView="show" viewport={VIS}>
+      <motion.div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:12}} variants={ST} initial="hidden" whileInView="show" viewport={VIS}>
         {GRP.map((g,gi)=>(
           <motion.div key={gi} variants={IT} style={{background:g.col,border:`1px solid ${g.bd}`,borderRadius:12,padding:"16px 14px"}}>
             <div style={{fontFamily:"var(--mono)",fontSize:8.5,letterSpacing:".18em",textTransform:"uppercase",color:"rgba(255,255,255,.32)",marginBottom:12}}>{g.lbl}</div>
@@ -195,7 +196,7 @@ function HWDiagram() {
           </motion.div>
         ))}
       </motion.div>
-      <motion.div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginTop:10,borderTop:"1px solid rgba(255,255,255,.07)",paddingTop:10}} {...fi(.2)}>
+      <motion.div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(110px,1fr))",gap:8,marginTop:10,borderTop:"1px solid rgba(255,255,255,.07)",paddingTop:10}} {...fi(.2)}>
         {[["I2C 400kHz","IMU ↔ FC"],["PWM Capture","RC ↔ FC"],["OneShot125","FC ↔ ESC"],["UART Serial","FC ↔ Pi 5"],["CSI-2","Camera ↔ Pi"],["USB 3.0","Debug/Config"]].map(([p,d],i)=>(
           <div key={i} style={{textAlign:"center",padding:"9px 8px",background:"rgba(255,255,255,.025)",borderRadius:8,border:"1px solid rgba(255,255,255,.07)"}}>
             <div style={{fontFamily:"var(--mono)",fontSize:10.5,fontWeight:600,color:"var(--accent-l)",marginBottom:3}}>{p}</div>
@@ -311,7 +312,7 @@ function Hero() {
 function StatStrip() {
   const ref  = useRef(null);
   const seen = useInView(ref,{once:true,amount:.4});
-  const DATA=[{to:600,suf:" MHz",l:"MCU Clock"},{to:3,suf:"×",l:"Motors"},{to:6,suf:" DOF",l:"Sensor Fusion"},{to:500,suf:" Hz",l:"Control Loop"}];
+  const DATA=[{to:600,suf:" MHz",l:"MCU Clock"},{to:3,suf:"×",l:"Motors"},{to:6,suf:" DOF",l:"Sensor Fusion"},{to:1000,suf:" Hz",l:"Control Loop"}];
   return (
     <div className="stat-strip" ref={ref}>
       {DATA.map((d,i)=>(
@@ -624,7 +625,7 @@ function S22() {
           </div>
         </div>
         <div className="metrics" style={{marginTop:48}}>
-          {[{to:600,suf:" MHz",l:"MCU Clock"},{to:500,suf:" Hz",l:"Control Rate"},{to:6,suf:" DOF",l:"Sensor Fusion"},{to:30,suf:" fps",l:"AI Detection"}].map((m,i)=>(
+          {[{to:600,suf:" MHz",l:"MCU Clock"},{to:1000,suf:" Hz",l:"Control Rate"},{to:6,suf:" DOF",l:"Sensor Fusion"},{to:30,suf:" fps",l:"AI Detection"}].map((m,i)=>(
             <div className="metric" key={i}>
               <div className="metric__v"><CountUp to={m.to} suf={m.suf} run={seen}/></div>
               <div className="metric__l">{m.l}</div>
@@ -699,6 +700,7 @@ function Footer() {
         <div className="footer__live"/>
         Aerospace Engineering Documentary · 2026
       </div>
+      <DesignerCredit/>
     </footer>
   );
 }

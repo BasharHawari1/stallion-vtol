@@ -96,6 +96,16 @@ html { scroll-behavior:smooth; }
 }
 .nav__a:hover{color:#fff;background:rgba(255,255,255,.08);}
 @media(max-width:600px){.nav__a{display:none;}}
+@media(max-width:480px){
+  .nav { padding:14px 12px; }
+  .hero__eye { letter-spacing:.2em;font-size:10px; }
+  /* Stat strip: ensure values don't overflow */
+  .ss__v { font-size:clamp(1.4rem,7vw,2.8rem); }
+  /* Metrics */
+  .metric { padding:24px 12px; }
+  /* Buttons: ensure they don't push outside container */
+  .btn-p,.btn-o { padding:12px 20px;font-size:12px; }
+}
 
 /* ─── Section system ─────────────────────────────────────────────────────── */
 .S{position:relative;border-bottom:1px solid rgba(255,255,255,.06);overflow:hidden;}

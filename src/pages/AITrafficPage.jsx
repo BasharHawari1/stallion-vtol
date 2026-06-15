@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { motion, useScroll, useInView } from "framer-motion";
 import { Link } from "react-router-dom";
 import "./AITrafficPage.css";
+import DesignerCredit from "../components/DesignerCredit";
 
 const EX  = [0.16, 1, 0.3, 1];
 const VIS = { once: true, amount: 0.12 };
@@ -10,6 +11,17 @@ const ST  = { hidden:{}, show:{ transition:{ staggerChildren:.07 } } };
 const IT  = { hidden:{opacity:0,y:26}, show:{opacity:1,y:0,transition:{duration:.72,ease:EX}} };
 const fu  = (d=0) => ({ initial:{opacity:0,y:36}, whileInView:{opacity:1,y:0}, transition:{delay:d,duration:.8,ease:EX}, viewport:VIS });
 const fi  = (d=0) => ({ initial:{opacity:0}, whileInView:{opacity:1}, transition:{delay:d,duration:.8}, viewport:VIS });
+
+const GALLERY = [
+  { src:"/assets/ai/stork-detection.jpg",       label:"Vehicle Detection",   featured:true },
+  { src:"/assets/ai/stork-control.jpg",         label:"Control Dashboard" },
+  { src:"/assets/ai/stork-zones.jpg",           label:"Zone Drawing" },
+  { src:"/assets/ai/stork-heatmap.jpg",         label:"Heatmap Visualization" },
+  { src:"/assets/ai/stork-statistics.jpg",      label:"Statistics Dashboard" },
+  { src:"/assets/ai/stork-violations.jpg",      label:"Violation Log" },
+  { src:"/assets/ai/stork-violation-alert.jpg", label:"Violation Snapshot" },
+  { src:"/assets/ai/stork-ai-assistant.jpg",    label:"AI Assistant",        wide:true },
+];
 
 // ── Cursor (custom cursor for consistency) ───────────────────────────────
 import { useMotionValue, useSpring } from "framer-motion";
@@ -148,15 +160,101 @@ function AIPipe({ stages }) {
   );
 }
 
-// ── Asset placeholder ─────────────────────────────────────────────────────
-function AssetPlaceholder({ icon="📷", label="Asset Placeholder", sub="" }) {
+// ── Demo video ────────────────────────────────────────────────────────────
+function DemoVideo() {
   return (
-    <motion.div className="ai-placeholder" {...fu(.1)}>
-      <div className="ai-placeholder__icon">{icon}</div>
-      <div className="ai-placeholder__label">
-        {label}
-        {sub && <><br/><span style={{opacity:.6,fontSize:"0.9em"}}>{sub}</span></>}
+    <motion.div className="ai-demo-video" {...fu(.08)}>
+      <video className="ai-demo-video__player" controls preload="metadata" playsInline>
+        <source src="/assets/videos/stork-demo.mp4" type="video/mp4"/>
+      </video>
+    </motion.div>
+  );
+}
+
+// ── Screenshot gallery + lightbox ─────────────────────────────────────────
+function StorkGallery() {
+  const [active, setActive] = useState(null);
+  const close = useCallback(() => setActive(null), []);
+
+  useEffect(() => {
+    if (active === null) return;
+    const onKey = e => { if (e.key === "Escape") close(); };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
+  }, [active, close]);
+
+  const prev = e => { e.stopPropagation(); setActive(a => (a - 1 + GALLERY.length) % GALLERY.length); };
+  const next = e => { e.stopPropagation(); setActive(a => (a + 1) % GALLERY.length); };
+
+  return (
+    <>
+      <motion.div className="ai-gallery" variants={ST} initial="hidden" whileInView="show" viewport={VIS}>
+        {GALLERY.map((item, i) => (
+          <motion.div
+            key={i}
+            className={`ai-gallery__cell${item.featured ? " ai-gallery__cell--featured" : ""}${item.wide ? " ai-gallery__cell--wide" : ""}`}
+            variants={IT}
+          >
+            <button
+              className="ai-gallery__item"
+              onClick={() => setActive(i)}
+              data-m
+              aria-label={`View ${item.label}`}
+            >
+              <img src={item.src} alt={item.label} loading="lazy" className="ai-gallery__img"/>
+              <div className="ai-gallery__overlay">
+                <span className="ai-gallery__zoom">↗</span>
+              </div>
+            </button>
+            <p className="ai-gallery__caption">{item.label}</p>
+          </motion.div>
+        ))}
+      </motion.div>
+
+      {active !== null && (
+        <div className="ai-lb" role="dialog" aria-modal="true" onClick={close}>
+          <button className="ai-lb__close" onClick={close} aria-label="Close" data-m>✕</button>
+          <div className="ai-lb__nav" onClick={e => e.stopPropagation()}>
+            <button className="ai-lb__btn" onClick={prev} aria-label="Previous" data-m>‹</button>
+            <img src={GALLERY[active].src} alt={GALLERY[active].label} className="ai-lb__img"/>
+            <button className="ai-lb__btn" onClick={next} aria-label="Next" data-m>›</button>
+          </div>
+          <p className="ai-lb__caption">{GALLERY[active].label}</p>
+          <p className="ai-lb__counter">{active + 1} / {GALLERY.length}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
+// ── Demo section ──────────────────────────────────────────────────────────
+function S00_Demo() {
+  return (
+    <section className="ais" id="ai00">
+      <div className="ais__inner">
+        <div className="ais__ghost">Demo</div>
+        <AISH num="00" eye="Project Demo" title="Live System" acc="Showcase"
+          sub="Watch STORK's AI traffic monitoring system in action — real-time vehicle detection, persistent tracking, automated violation detection, and the ground-station dashboard."/>
+        <DemoVideo/>
+        <div style={{marginTop:52}}>
+          <motion.div style={{display:"flex",alignItems:"center",gap:14,marginBottom:32}} {...fi()}>
+            <span className="ai-sh__num">Gallery</span>
+            <span className="ai-sh__rule"/>
+            <span className="ai-sh__eye">System Screenshots</span>
+          </motion.div>
+          <StorkGallery/>
+        </div>
       </div>
+    </section>
+  );
+}
+
+// ── Section image ─────────────────────────────────────────────────────────
+function SectionImg({ src, alt, d=.1 }) {
+  return (
+    <motion.div className="ai-section-img" {...fu(d)}>
+      <img src={src} alt={alt} loading="lazy" className="ai-section-img__el"/>
     </motion.div>
   );
 }
@@ -292,7 +390,7 @@ function S02_Camera() {
               ["Latency","< 1 frame (CSI pipeline)"],
             ]}/>
             <div style={{marginTop:28}}>
-              <AssetPlaceholder icon="📷" label="Camera Setup — Aerial View" sub="Asset to be provided"/>
+              <SectionImg src="/assets/ai/stork-control.jpg" alt="STORK control dashboard — camera view"/>
             </div>
           </div>
         </div>
@@ -334,7 +432,7 @@ function S03_Detection() {
           </div>
         </div>
         <div style={{marginTop:40}}>
-          <AssetPlaceholder icon="🎯" label="YOLOv8 Detection Output — Live Frame" sub="Annotated detection footage to be provided"/>
+          <SectionImg src="/assets/ai/stork-detection.jpg" alt="YOLOv8 vehicle detection output — annotated live frame with bounding boxes"/>
         </div>
       </div>
     </section>
@@ -359,7 +457,7 @@ function S04_Tracking() {
           ].map((c,i)=><AICard key={i} {...c} d={i*.06}/>)}
         </div>
         <div style={{marginTop:16}}>
-          <AssetPlaceholder icon="🎯" label="ByteTrack Output — ID-labelled vehicle tracks" sub="Tracking visualisation to be provided"/>
+          <SectionImg src="/assets/ai/stork-detection.jpg" alt="ByteTrack multi-object tracking — vehicle ID assignments and trajectory overlay"/>
         </div>
       </div>
     </section>
@@ -428,7 +526,7 @@ function S06_Pipeline() {
           <AIPipe stages={["Camera CSI-2","ISP Hardware","640×640 Crop","YOLOv8n Infer","NMS Filter","ByteTrack Match","Violation Logic","Dashboard","Report Gen"]}/>
         </div>
         <div style={{marginTop:40}}>
-          <AssetPlaceholder icon="📊" label="Live Dashboard — Real-time traffic monitoring display" sub="Dashboard screenshot to be provided"/>
+          <SectionImg src="/assets/ai/stork-control.jpg" alt="STORK ground-station dashboard — live traffic monitoring with AI sidebar" d={.12}/>
         </div>
         <div className="ai-metrics" style={{marginTop:48}}>
           {[
@@ -462,6 +560,7 @@ function AIFooter() {
         <span className="ai-footer__live"/>
         AI Traffic System · 2026
       </div>
+      <DesignerCredit/>
     </footer>
   );
 }
@@ -514,6 +613,7 @@ export default function AITrafficPage() {
         </div>
       </div>
 
+      <S00_Demo/>
       <S01_Overview/>
       <S02_Camera/>
       <S03_Detection/>
